@@ -1,6 +1,22 @@
 // Sample program data (hypothetical company). Edit these arrays to change what the hub shows.
 // ================= SAMPLE DATA (hypothetical company: Northwind Cloud) =================
-const ASOF='2026-12-01', TODAY='2026-12-02';
+const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+// META, ASKS, VALUES, COMMS and AIKPI are replaced by the Google Sheet when signed in.
+const META={as_of:'2026-12-01',fiscal_year_start:'2026-08-01',fiscal_week:'Week 18 of 52',program_lead:'Lauren Ebrahim (TPM)',exec_sponsor:'Marcus Bell (CISO)',
+ headline_status:'warn',headline:'Portfolio is at risk, trending green.',
+ summary:'10 of 14 initiatives are on track or complete, and exposure is down on 5 of 6 pillars. Two cross-org issues need leadership this month: the PAM contract (blocked 7 weeks in Legal) and the step-up auth trade-off with Growth.',
+ biggest_risk:"Platform's database upgrade slip puts the March DR game day at risk (R-01, score 20).",
+ mission:'Make the secure path the default path for every Northwind engineer, so security scales with the business instead of slowing it.',
+ north_star:'Every production change is guarded, every identity is phishing-resistant and least-privileged, and every Tier-0 service can be recovered in under 4 hours.',
+ update_date:'2026-11-30',update_blocked:'PAM: contract in Legal 7 weeks; L3 escalation open, interim fallback ready.',
+ update_at_risk:'Golden images (+8 wks proposed, JVM blocker), DR replication (Platform DB upgrade, −6 wks float) and ATO step-up trade-off.',
+ update_on_track:'IaC, Network, Data and workforce MFA tracking to plan.',update_complete:'Secrets vault migration, closed a week early.',
+ update_replan:'No change to FY27 OKR targets if Dec 11 and Dec 12 decisions land.',
+ digest_next:'Java golden image GA (Dec 18) · Support MFA enrollment (Dec 18) · ATO holdout readout (Dec 9).'};
+const ASKS=[['ESC-01 · L3','Resolve PAM contract liability position or approve interim fallback','Marcus Bell + General Counsel','2026-12-11'],['DEC-05 · Steering','Choose step-up auth threshold (Security ↔ Growth trade-off)','Ravi Menon','2026-12-12'],['DEC-06','Fund contractor JVM SME ($38k) or accept 8-week slip on golden images','Elena Park','2026-12-12']];
+const VALUES=[['MTTR · critical vulns','19d','5.2d','SEC-01'],['Secrets leaked to source','11','0','SEC-14'],['Phishing-resistant MFA','18%','74%','SEC-07'],['Resources in IaC','61%','86%','SEC-06'],['Tier-0 with tested DR','21%','64%','SEC-03'],['Pipeline unblocked by BYOK','$0','$3.4M','SEC-11']];
+const COMMS=[['2026-11-30','Exec digest (email + hub)','Directors, VPs, CISO','SEC-03 moved to At Risk; 3 asks for December'],['2026-12-01','#sec-program Slack','All partner leads','Golden image Java GA date at risk; JVM help wanted'],['2026-12-02','1:1 pre-brief','VP Product','Options memo for step-up threshold (DEC-05)'],['2026-12-03','Program Steering','L2 forum','R-01 mitigation, DEC-06 funding, ESC-01 status'],['2026-12-04','Eng all-hands slot','All engineers','Passkey enrollment push; console write removal for 2 more orgs']];
+const AIKPI=[['Hours returned / week','33.5h','production + pilots; 0 in June',''],['Intake triage time','2.4d → 4h','security requests',''],['Earlier risk detection','6.3 days','12 risks, median lead',''],['Signal precision','64%','41 of 64 accepted by TPM',''],['Human acceptance','89%','outputs used as-is or lightly edited',''],['Policy exceptions','0','all prod workflows passed 9 gates','']];
 const ORGS={SEC:'Security Eng',PE:'Product Eng',PLT:'Platform & SRE',TS:'Trust & Safety',GRO:'Growth',IT:'IT & Workplace',LGL:'Legal, Privacy & GRC'};
 const PILLARS={vm:'Vulnerability Mgmt',dr:'Disaster Recovery',iac:'Infrastructure as Code',iam:'Identity & Access',data:'Data Security',net:'Network Security'};
 const PEOPLE={
@@ -182,8 +198,6 @@ function gen(n,a,b,noise,seed,knee){const o=[];let s=seed||7;const r=()=>{s=(s*9
  for(let i=0;i<n;i++){let t=i/(n-1);if(knee!=null)t=i<knee?0:(i-knee)/(n-1-knee);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;o.push(Math.max(0,+(a+(b-a)*e+r()*noise).toFixed(1)))}o[n-1]=b;return o}
 
 // ---------- Integrated planning ----------
-const MISSION='Make the secure path the default path for every Northwind engineer, so security scales with the business instead of slowing it.';
-const NORTH='Every production change is guarded, every identity is phishing-resistant and least-privileged, and every Tier-0 service can be recovered in under 4 hours.';
 const THEMES=[
 {n:1,t:'Shrink the attack surface',d:'Find and fix exploitable exposure faster than attackers can use it.',pil:['vm','net'],o:'Cut exploitable exposure in half',krs:[['Critical findings past SLA','31','≤ 5','7','down'],['Internet-facing endpoints without WAF / proxy','46','0','14','down']],conf:'High'},
 {n:2,t:'Identity is the perimeter',d:'Phishing-resistant authentication and zero standing privilege for people and services.',pil:['iam'],o:'Eliminate credential-based compromise paths',krs:[['Workforce on phishing-resistant MFA','18%','100%','74%','up'],['Humans with standing prod admin','188','0','112','down']],conf:'Medium'},
@@ -267,6 +281,8 @@ const AIWF=[
 {n:'Audit evidence collection',a:'GRC',stage:'Candidate',mode:'Proposed: AI-populated',b:'3 weeks / audit',af:'—',hrs:0,acc:null,gate:[2,2,1,2,0,0,2,2,2]}];
 const GATES=['Data class approved','PII & secrets redaction','Approved model / vendor','Human-in-loop defined','Eval ≥ 90% on golden set','Prompt-injection test','Audit logging','Assumptions & limits doc','GRC / Privacy sign-off'];
 const AIHRS=gen(26,0,33.5,1.2,61,3);
+const WEEKLAB=(()=>{const e=new Date(2026,10,29);return Array.from({length:26},(_,i)=>{const d=new Date(e);d.setDate(d.getDate()-7*(25-i));return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})})})();
+Object.values(MET).forEach(m=>m.trend.labels=WEEKLAB);let AILAB=WEEKLAB;
 const DATACLASS=[
 ['Restricted','Customer PII, credentials, unreleased vuln exploits, legal privileged material','Self-hosted model in Security VPC only — or not at all','Blocked at the gateway by DLP; exceptions need CISO + Privacy approval and expire in 90 days'],
 ['Confidential','Vuln details, architecture, incident timelines, employee names','Enterprise LLM gateway, Security-approved workflows only','Auto-redaction of secrets/keys, need-to-know scopes, human review before sharing outside Security'],

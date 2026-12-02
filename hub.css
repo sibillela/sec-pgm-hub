@@ -36,7 +36,7 @@ p{margin:0}
 #lock h1{font-size:24px;color:#fff}
 #lock label{display:block;font-size:13px;color:#b9b1a6;margin:18px 0 6px}
 #lock input{width:100%;height:46px;border-radius:10px;border:1px solid #4a4238;background:#1a1612;color:#fff;padding:0 14px;font-size:16px}
-#lock .go{width:100%;height:46px;margin-top:14px;border:0;border-radius:10px;background:var(--yel);color:#201c17;font-weight:700}
+#lock .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;margin-top:14px;border:0;border-radius:10px;background:var(--yel);color:#201c17;font-weight:700}
 #lock .err{color:#ff8f8f;font-size:13px;min-height:20px;margin-top:8px}
 #lock .fine{font-size:12px;color:#8f877c;margin-top:14px}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -300,3 +300,16 @@ tbody tr:hover{background:var(--soft)}
  .hb{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#lock .go.ghost{background:transparent;color:#f3efe8;border:1px solid #4a4238;margin-top:10px}
+#gate-msg>div{border-radius:10px;padding:12px 14px;margin:16px 0 4px;background:#1a1612;border:1px solid #4a4238;font-size:14px;display:grid;gap:4px}
+#gate-msg span{color:#b9b1a6;font-size:13px}
+#gate-msg .gm-access,#gate-msg .gm-auth,#gate-msg .gm-schema{border-color:#7a3a3a;background:#2a1717}
+#gate-msg .gm-config,#gate-msg .gm-retry{border-color:#6a5420;background:#2a2312}
+.whobox{background:#2c2721;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;width:236px;color:var(--railink)}
+.whobox .wn{font-weight:600;font-size:13.5px}.whobox .we{font-size:12px;color:var(--railmut);overflow-wrap:anywhere}.whobox a{color:#ffe01b}
+.pillbtn.ghost{background:transparent;color:var(--railink);border:1px solid #4a4238}
+.rail{padding-bottom:180px}
+.dbn{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid light-dark(#f2d48a,#5a4718);background:var(--yelbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.dbn.info{border-color:light-dark(#bcd4f5,#26405f);background:var(--donebg)}
+.dkmode .dbn{background:#2f2a12;border-color:#5a4718;color:#ececec}.dkmode .dbn.info{background:#16253a;border-color:#26405f}
