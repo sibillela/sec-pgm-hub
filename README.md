@@ -22,13 +22,13 @@ Statuses always read **Red → Amber → Green → Complete**, and lists are ord
 ## Project layout
 
 ```
-index.html      page shell, lock screen, navigation container
-css/hub.css     all styles (light/dark aware; metrics pages use dark panels)
-js/data.js      ALL content: initiatives, RAID, dependencies, decisions, metrics, AI workflows
-js/app.js       rendering, routing (#hash per page), charts, filters, forms
+index.html   page shell, lock screen, navigation container
+hub.css      all styles (light/dark aware; metrics pages use dark panels)
+data.js      ALL content: initiatives, RAID, dependencies, decisions, metrics, AI workflows
+app.js       rendering, routing (#hash per page), charts, filters, forms
 ```
 
-To change content, edit `js/data.js` only. Each initiative's `status` is one of `bad` (red), `warn` (amber), `ok` (green) or `done` (complete).
+To change content, edit `data.js` only. Each initiative's `status` is one of `bad` (red), `warn` (amber), `ok` (green) or `done` (complete).
 
 ## Run locally
 
@@ -54,11 +54,11 @@ To change the password:
 printf '%s' 'your-new-password' | shasum -a 256
 ```
 
-Paste the hash into `const HASH='...'` in `js/app.js`.
+Paste the hash into `const HASH='...'` in `app.js`.
 
 ## Planned next steps
 
-1. Move sample data from `js/data.js` into a Google Sheet (one tab per dataset).
+1. Move sample data from `data.js` into a Google Sheet (one tab per dataset).
 2. Replace the password screen with Google Sign-In; read the Sheet with the viewer's own access (no backend needed).
 3. Add loading, empty, no-access, fetch-failed, bad-row and stale-data states.
 4. Add a GitHub Actions check: validate data and fail on any page script error before deploy.
