@@ -9,7 +9,7 @@ window.SIQ_CONFIG = {
   sheetId: '1JK8Dikhs2DtoH_BQGXkMTon-1NPGELGzfBoVVDEHImg',
 
   // true shows a "View sample data" button on the sign-in screen (no Google account needed).
-  allowSampleData: false,
+  allowSampleData: true,
 
   // Data older than this many days (from Meta → as_of) is flagged as stale.
   staleAfterDays: 7,

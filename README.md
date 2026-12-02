@@ -61,6 +61,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 2. Source: **Deploy from a branch** · Branch: `main` · Folder: `/ (root)` · Save
 3. The site appears at `https://sibillela.github.io/sec-pgm-hub/` within a minute or two. Every push to `main` republishes it.
 
+## Sample data mode
+
+`allowSampleData: true` in `config.js` adds a **View sample data** button to the sign-in screen. Anyone can browse the bundled sample dataset (`data.js`) without a Google account; a blue banner on every page says it is sample data. Live Sheet data still requires Google Sign-In. Set it to `false` to require sign-in for everything.
+
 ## Errors you may see on the sign-in screen
 
 | Message | Cause | Fix |
