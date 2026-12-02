@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecurityIQ Program Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockt">
+ <form class="box" id="lockf" autocomplete="off">
+  <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ffe01b"/><path d="M20 8l10 4v8c0 6.2-4.2 10.6-10 12-5.8-1.4-10-5.8-10-12v-8z" fill="#201c17"/><path d="M15.5 20.5l3.2 3.2 6-6.4" stroke="#ffe01b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h1 id="lockt">SecurityIQ</h1><div style="color:#b9b1a6;font-size:13px">Security Program Hub · restricted</div></div></div>
+  <p style="color:#d8d1c6;font-size:14.5px">This hub holds program risk, dependency and exposure data. Enter the access password to continue.</p>
+  <label for="pw">Access password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <div class="err" id="pwerr" role="alert"></div>
+  <button class="go" type="submit">Unlock hub</button>
+  <p class="fine">Access is logged per session. Locks automatically after 30 minutes idle.</p>
+ </form>
+</div>
+
+<div class="mtop"><button id="mnav" aria-label="Open navigation">☰</button><strong>SecurityIQ</strong></div>
+<div class="app" id="app" hidden>
+ <nav class="rail" id="rail" aria-label="Primary">
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ffe01b"/><path d="M20 8l10 4v8c0 6.2-4.2 10.6-10 12-5.8-1.4-10-5.8-10-12v-8z" fill="#201c17"/><path d="M15.5 20.5l3.2 3.2 6-6.4" stroke="#ffe01b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div>SecurityIQ<small>Security Program Hub</small></div></div>
+  <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a9288" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search…" aria-label="Search initiatives, risks, decisions"><kbd>⌘K</kbd><div id="sres" role="listbox"></div></div>
+  <div id="navlist"></div>
+  <div class="foot"><button class="pillbtn" id="lockbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#201c17" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Lock hub</button></div>
+ </nav>
+ <main><div class="sheet" id="view"></div></main>
+</div>
+<div id="tip"></div>
+<aside class="drawer" id="drawer" aria-label="Details"><button class="x" id="dx" aria-label="Close">✕</button><div id="dbody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
