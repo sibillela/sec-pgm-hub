@@ -65,7 +65,8 @@ const who=k=>PEOPLE[k]||k||'—';
 function afterData(){computePORD();buildIdx();$('#lock').hidden=true;$('#app').hidden=false;
  const u=SESSION.user,src=SESSION.mode==='sheet'?`<a href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(CFG.sheetId)}/edit" target="_blank" rel="noopener">Google Sheet</a>`:'Bundled sample data';
  $('#who').innerHTML=`<div class="whobox">${u?`<div class="wn">${esc(u.name||u.email)}</div><div class="we">${esc(u.email||'')}</div>`:''}<div class="we">Source: ${src}</div><div class="we">As of ${mdy(META.as_of)}${SESSION.loadedAt?' · loaded '+SESSION.loadedAt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}</div>
- <div style="display:flex;gap:6px;margin-top:8px">${SESSION.mode==='sheet'?'<button class="pillbtn" id="refresh">Refresh data</button>':''}<button class="pillbtn ghost" id="signout">${SESSION.mode==='sheet'?'Sign out':'Exit'}</button></div></div>`;
+ <div style="display:flex;gap:6px;margin-top:8px">${SESSION.mode==='sheet'?'<button class="pillbtn ghost" id="refresh">Refresh data</button>':''}<button class="pillbtn ghost" id="signout">${SESSION.mode==='sheet'?'Sign out':'Exit'}</button></div></div>
+ ${CFG.feedbackUrl?`<a class="pillbtn fbk" href="${esc(CFG.feedbackUrl)}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#201c17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Feedback</a>`:''}`;
  const rf=$('#refresh');if(rf)rf.onclick=()=>loadData(true);$('#signout').onclick=signout;route(true)}
 
 // ================= nav, search, bookmarks =================

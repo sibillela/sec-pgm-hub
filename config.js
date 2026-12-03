@@ -11,6 +11,9 @@ window.SIQ_CONFIG = {
   // true shows a "View sample data" button on the sign-in screen (no Google account needed).
   allowSampleData: true,
 
+  // Opens from the yellow Feedback button in the sidebar (test-user feedback sheet).
+  feedbackUrl: 'https://docs.google.com/spreadsheets/d/1E0a0qLV90LaykG2PPWnKKUbyS8EABhG2nhl-7nyVreg/edit',
+
   // Data older than this many days (from Meta → as_of) is flagged as stale.
   staleAfterDays: 7,
 

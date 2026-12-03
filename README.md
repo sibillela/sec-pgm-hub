@@ -25,7 +25,7 @@ Statuses always read **Red → Amber → Green → Complete**, and lists are ord
 ```
 index.html   page shell, sign-in screen, navigation container
 hub.css      all styles (light/dark aware; metrics pages use dark panels)
-config.js    OAuth client ID, Sheet ID, sample-data switch, stale and idle limits
+config.js    OAuth client ID, Sheet ID, feedback-sheet link, sample-data switch, stale and idle limits
 sheets.js    Google Sign-In, reads every tab of the Sheet, validates rows, swaps data in
 data.js      bundled sample data (used only when "View sample data" is allowed)
 app.js       rendering, routing (#hash per page), charts, filters, forms
@@ -61,6 +61,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 1. **Settings → Pages → Build and deployment**
 2. Source: **Deploy from a branch** · Branch: `main` · Folder: `/ (root)` · Save
 3. The site appears at `https://sibillela.github.io/sec-pgm-hub/` within a minute or two. Every push to `main` republishes it.
+
+## Tester feedback
+
+The yellow **Feedback** button in the sidebar opens the [Security Program Hub · Feedback](https://docs.google.com/spreadsheets/d/1E0a0qLV90LaykG2PPWnKKUbyS8EABhG2nhl-7nyVreg/edit) sheet (`feedbackUrl` in `config.js`). Testers need Editor access to that sheet.
 
 ## Sample data mode
 
