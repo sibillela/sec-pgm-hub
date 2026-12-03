@@ -3,7 +3,7 @@
 window.SIQ_CONFIG = {
   // Google Cloud → APIs & Services → Credentials → OAuth client ID (type: Web application).
   // Authorized JavaScript origin: https://sibillela.github.io
-  clientId: '',
+  clientId: '26892165614-ht0htl5cq6ol0pf0vup8vfs3ds7oks08.apps.googleusercontent.com',
 
   // The data workbook: https://docs.google.com/spreadsheets/d/<sheetId>/edit
   sheetId: '1JK8Dikhs2DtoH_BQGXkMTon-1NPGELGzfBoVVDEHImg',
