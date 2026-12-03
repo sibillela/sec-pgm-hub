@@ -8,16 +8,17 @@ A demo "source of truth" for a multi-org Security program, built to show how a T
 
 | Page | What it answers |
 |---|---|
-| Portfolio Overview | Where does the program stand, what needs leadership this week, what value has shipped? |
+| Program Health Check | Where does the program stand, what needs leadership this week, what value has shipped? |
 | Integrated Planning | Strategy, themes, roadmap traceability, OKRs, partner engagement, reporting cadence |
 | Roadmap | Gantt view with milestones, slips, dependencies, governance gates, escalation path |
-| Dependencies & Risk | RAID log, risk heat map, cross-org dependency map, escalations, AI-surfaced signals |
+| Pgm Risks & Dependencies | RAID log, risk heat map, cross-org dependency map, escalations, AI-surfaced signals |
 | Decision Log | Decisions with Driver / Approver / Requester / Consulted roles |
+| Security Items | Inbound security review requests, audit findings and RCA corrective actions, prioritized Red → Amber → Green, with summary charts |
 | Metrics by Pillar | Program health plus Vulnerability Mgmt, DR, IaC, IAM, Data and Network Security panels |
 | AI Utilization | Which workflows AI augments, time saved, signal → decision → escalation flow |
 | AI Governance & Safety | Adoption gates, data handling, human review, documented limits |
 
-Statuses always read **Red → Amber → Green → Complete**, and lists are ordered that way.
+Statuses always read **Red → Amber → Green → Complete**, and lists are ordered that way. Every page that lists work items has one shared filter for **pillar, theme and owning team** (teams come from the Sheet's Teams tab); the choice is remembered in the browser.
 
 ## Project layout
 

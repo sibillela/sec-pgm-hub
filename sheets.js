@@ -4,7 +4,7 @@
 const CFG = window.SIQ_CONFIG || {};
 const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly openid email profile';
 const TABS = ['Meta','Asks','Value','Orgs','Initiatives','Milestones','Links','RAID','Dependencies','Escalations','Decisions','Signals','Comms',
-  'Themes','Key_Results','Planning_Cycle','Engagement','Cadence','Pillars','KPIs','Org_Metrics','Distributions','Definitions','Trends','AI_Workflows'];
+  'Themes','Key_Results','Planning_Cycle','Engagement','Cadence','Pillars','KPIs','Org_Metrics','Distributions','Definitions','Trends','AI_Workflows','Teams','Security_Reviews','Audit_Findings','RCA_Actions'];
 const SESSION = { token: null, expires: 0, user: null, mode: null, loadedAt: null, issues: [] };
 let tokenClient = null;
 
@@ -46,6 +46,10 @@ function applySheet(vr) {
   const orgKey = {}; Object.entries(ORGS).forEach(([k, n]) => { orgKey[low(n)] = k; orgKey[low(k)] = k; });
   T.Orgs.forEach(o => { if (txt(o.code) && txt(o.name)) { ORGS[txt(o.code)] = txt(o.name); orgKey[low(o.name)] = txt(o.code); orgKey[low(o.code)] = txt(o.code); } });
 
+  // Teams
+  const teamSet = T.Teams.map(o => txt(o.team)).filter(Boolean);
+  const team = v => { const t = txt(v); if (t && !teamSet.includes(t)) teamSet.push(t); return t; };
+  const splitTeams = v => txt(v).split(';').map(team).filter(Boolean);
   // Meta
   const meta = {}; T.Meta.forEach(o => { if (txt(o.key)) meta[txt(o.key)] = txt(o.value); });
   meta.headline_status = STMAP[low(meta.headline_status)] || 'warn';
@@ -70,7 +74,7 @@ function applySheet(vr) {
     });
     ini.push({ id: txt(o.id), pillar, name: txt(o.name), status, pct: Math.max(0, Math.min(100, num(o.pct_complete) ?? 0)), start, end, baseEnd: base || undefined,
       sponsor: txt(o.exec_sponsor), lead: txt(o.eng_lead), tpm: txt(o.tpm), orgs, summary: txt(o.summary), take: txt(o.key_takeaway),
-      flag: txt(o.leadership_flag) || null, value: txt(o.value), ms: [], deps: [], risks: [] });
+      flag: txt(o.leadership_flag) || null, value: txt(o.value), ms: [], deps: [], risks: [], teams: splitTeams(o.owning_teams) });
   });
   const byIni = Object.fromEntries(ini.map(x => [x.id, x]));
   T.Milestones.forEach(o => {
@@ -92,7 +96,7 @@ function applySheet(vr) {
     if (!(L >= 1 && L <= 5 && I >= 1 && I <= 5)) return bad('RAID', o, 'likelihood and impact must be 1–5');
     const iid = txt(o.initiative_id) || '—';
     raid.push({ id: txt(o.id), type: txt(o.type), t: txt(o.item), ini: byIni[iid] ? iid : '—', org, L: Math.round(L), I: Math.round(I), owner: txt(o.owner), mit: txt(o.mitigation),
-      due: isoDate(o.due) || TODAY, trend: TRMAP[low(o.trend)] || 'flat', st, esc: txt(o.escalation_level) || 'L1' });
+      due: isoDate(o.due) || TODAY, trend: TRMAP[low(o.trend)] || 'flat', st, esc: txt(o.escalation_level) || 'L1', team: team(o.owning_team) });
     if (byIni[iid]) byIni[iid].risks.push(txt(o.id));
   });
 
@@ -105,7 +109,7 @@ function applySheet(vr) {
     if (!to) return bad('Dependencies', o, `Unknown org "${txt(o.provider_org)}"`);
     if (!byIni[from]) return bad('Dependencies', o, `Initiative ${from} not found`);
     if (!nb) return bad('Dependencies', o, 'need_by is not a date');
-    deps.push({ id: txt(o.id), from, to, what: txt(o.deliverable), need: nb, commit: cm || null, st, owner: txt(o.provider_owner) });
+    deps.push({ id: txt(o.id), from, to, what: txt(o.deliverable), need: nb, commit: cm || null, st, owner: txt(o.provider_owner), team: team(o.provider_team) });
     byIni[from].deps.push(txt(o.id));
   });
 
@@ -114,7 +118,7 @@ function applySheet(vr) {
     .map(o => ({ id: txt(o.id), level: txt(o.level).toUpperCase(), t: txt(o.title), ask: txt(o.ask), opened: isoDate(o.opened) || TODAY, due: isoDate(o.decision_due) || TODAY, owner: txt(o.owner), ini: txt(o.initiative_id) }));
   const decs = T.Decisions.filter(o => need('Decisions', o, ['id','title','status']) && (['Escalated','Under Review','Decided'].some(s => low(s) === low(o.status)) || bad('Decisions', o, `Unknown status "${txt(o.status)}"`)))
     .map(o => ({ id: txt(o.id), title: txt(o.title), ctx: txt(o.context), cat: txt(o.category), impact: txt(o.impact), status: ['Escalated','Under Review','Decided'].find(s => low(s) === low(o.status)),
-      driver: txt(o.driver), approver: txt(o.approver), requester: txt(o.requester), consulted: txt(o.consulted), final: txt(o.final_decision), by: txt(o.decided_by), date: isoDate(o.decided_on) || '', jira: txt(o.jira) }));
+      driver: txt(o.driver), approver: txt(o.approver), requester: txt(o.requester), consulted: txt(o.consulted), final: txt(o.final_decision), by: txt(o.decided_by), date: isoDate(o.decided_on) || '', jira: txt(o.jira), pillar: pilKey[low(o.pillar)] || '', team: team(o.owning_team) }));
   const sigs = T.Signals.filter(o => need('Signals', o, ['tag','text']) && (SIGST[txt(o.tag).toUpperCase()] || bad('Signals', o, `Unknown tag "${txt(o.tag)}"`)))
     .map(o => ({ tag: txt(o.tag).toUpperCase(), area: txt(o.area), src: txt(o.source), d: shortDate(isoDate(o.date)), conf: num(o.confidence) ?? 0, disp: txt(o.disposition), txt: txt(o.text) }));
   const comms = T.Comms.filter(o => need('Comms', o, ['message'])).map(o => [isoDate(o.date) || '', txt(o.channel), txt(o.audience), txt(o.message)]);
@@ -149,7 +153,7 @@ function applySheet(vr) {
   T.Distributions.slice().sort((a, b) => (num(a.order) ?? 0) - (num(b.order) ?? 0)).forEach(o => { const k = pilKey[low(o.pillar)]; if (k) met[k].dist.r.push([txt(o.label), num(o.count) ?? 0]); else bad('Distributions', o, 'Unknown pillar'); });
   T.Definitions.forEach(o => { const k = pilKey[low(o.pillar)]; if (k) met[k].defs.push([txt(o.metric), txt(o.definition), txt(o.source), txt(o.cadence), txt(o.thresholds_gar), txt(o.accountable)]); });
   const trends = {}; T.Trends.forEach(o => { const d = isoDate(o.week_ending), v = num(o.value); if (!d || v == null) return bad('Trends', o, 'week_ending or value unreadable');
-    const k = low(o.pillar) === 'ai' ? 'ai' : pilKey[low(o.pillar)]; if (!k) return bad('Trends', o, 'Unknown pillar'); (trends[k] = trends[k] || []).push([d, v]); });
+    const k = { ai:'ai', 'audit findings':'audit', 'rca actions':'rca' }[low(o.pillar)] || pilKey[low(o.pillar)]; if (!k) return bad('Trends', o, 'Unknown pillar'); (trends[k] = trends[k] || []).push([d, v]); });
   Object.values(trends).forEach(a => a.sort((x, y) => x[0] < y[0] ? -1 : 1));
   Object.keys(met).forEach(k => { const a = trends[k] || [[META.as_of, 0], [META.as_of, 0]]; met[k].trend.v = a.map(z => z[1]); met[k].trend.labels = a.map(z => shortDate(z[0]));
     met[k].ini = ini.filter(x => x.pillar === k).map(x => x.id);
@@ -157,6 +161,34 @@ function applySheet(vr) {
 
   const aiwf = T.AI_Workflows.filter(o => need('AI_Workflows', o, ['workflow','stage'])).map(o => ({ n: txt(o.workflow), a: txt(o.area), stage: txt(o.stage), mode: txt(o.mode), b: txt(o.before), af: txt(o.after),
     hrs: num(o.hours_per_week) ?? 0, acc: num(o.accuracy_pct), gate: GATES.map(g => GATEMAP[low(o[low(g)])] ?? 2) }));
+
+  // Security Items
+  const STAGES = ['New','Triage','In review','Changes requested','Blocked','Approved'], FST = ['Open','In remediation','Pending validation','Closed','Risk accepted'], SEVS = ['Critical','High','Medium','Low'];
+  const pick = (list, v) => list.find(x => low(x) === low(v));
+  const reviews = [];
+  T.Security_Reviews.forEach(o => {
+    if (!need('Security_Reviews', o, ['id','stage','title','owning_team','submitted'])) return;
+    const stage = pick(STAGES, o.stage), pillar = pilKey[low(o.pillar)], sub = isoDate(o.submitted);
+    if (!stage) return bad('Security_Reviews', o, `Unknown stage "${txt(o.stage)}"`);
+    if (!pillar) return bad('Security_Reviews', o, `Unknown pillar "${txt(o.pillar)}"`);
+    if (!sub) return bad('Security_Reviews', o, 'submitted is not a date');
+    reviews.push({ id: txt(o.id), title: txt(o.title), team: team(o.owning_team), pillar, type: txt(o.type), pri: ['P0','P1','P2','P3'].includes(txt(o.priority).toUpperCase()) ? txt(o.priority).toUpperCase() : 'P2',
+      stage, sub, launch: isoDate(o.target_launch) || '', reviewer: txt(o.reviewer) || 'Unassigned', sla: num(o.sla_days) ?? 10, first: num(o.first_response_days), tier: txt(o.risk_tier) || 'Medium', note: txt(o.latest_note), triage: txt(o.intake_triage) });
+  });
+  const findings = (tab, isRca) => { const out = [];
+    T[tab].forEach(o => {
+      if (!need(tab, o, ['id','status','severity',isRca ? 'action' : 'finding','owning_team','due'])) return;
+      const status = pick(FST, o.status), sev = pick(SEVS, o.severity), pillar = pilKey[low(o.pillar)], due = isoDate(o.due);
+      if (!status) return bad(tab, o, `Unknown status "${txt(o.status)}"`);
+      if (!sev) return bad(tab, o, `Unknown severity "${txt(o.severity)}"`);
+      if (!pillar) return bad(tab, o, `Unknown pillar "${txt(o.pillar)}"`);
+      if (!due) return bad(tab, o, 'due is not a date');
+      const f = { id: txt(o.id), status, sev, pillar, team: team(o.owning_team), owner: txt(o.owner), opened: isoDate(o.opened) || '', due, pct: Math.max(0, Math.min(100, num(o.pct_complete) ?? 0)), plan: txt(o.remediation_plan), ini: txt(o.linked_initiative) };
+      if (isRca) Object.assign(f, { title: txt(o.action), inc: txt(o.incident_id), incT: txt(o.incident_title), isev: txt(o.incident_sev) || 'Sev-2' });
+      else Object.assign(f, { title: txt(o.finding), src: txt(o.source), ctl: txt(o.control) });
+      out.push(f);
+    }); return out; };
+  const audit = findings('Audit_Findings', false), rca = findings('RCA_Actions', true);
 
   // ---- swap in, in place ----
   const put = (arr, v) => arr.splice(0, arr.length, ...v);
@@ -166,6 +198,10 @@ function applySheet(vr) {
     ENGAGE.focus = focus ? engCols.map(c => txt(focus[c])) : engCols.map(() => '');
     ENGAGE.rows = engRows.filter(o => o !== focus).map(o => [txt(o.group), engCols.map(c => ENGDEF[txt(o[c])] ? txt(o[c]) : 'Inform')]); }
   Object.keys(MET).forEach(k => delete MET[k]); Object.assign(MET, met);
+  put(TEAMS, teamSet); put(REVIEWS, reviews); put(AUDIT, audit); put(RCA, rca);
+  if (trends.audit) SECTREND.audit = trends.audit.map(z => z[1]);
+  if (trends.rca) SECTREND.rca = trends.rca.map(z => z[1]);
+  if (trends.audit || trends.rca) SECLAB = (trends.audit || trends.rca).map(z => shortDate(z[0]));
   put(AIHRS, trends.ai ? trends.ai.map(z => z[1]) : [0, 0]); AILAB = trends.ai ? trends.ai.map(z => shortDate(z[0])) : ['', ''];
   return issues;
 }
@@ -242,7 +278,7 @@ async function loadData(fromRefresh) {
     showGate(); gateState(err.kind, err.title, err.detail, (err.kind === 'auth' || err.kind === 'access' ? signinBtn : `<button class="go" data-act="retry">Try again</button>`) + sampleBtn());
   }
 }
-function useSample() { SESSION.mode = 'sample'; SESSION.user = null; SESSION.issues = []; SESSION.loadedAt = new Date(); afterData(); }
+function useSample() { TODAY = SAMPLE_TODAY; SESSION.mode = 'sample'; SESSION.user = null; SESSION.issues = []; SESSION.loadedAt = new Date(); afterData(); }
 function signout() {
   if (SESSION.token && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(SESSION.token, () => {});
   SESSION.token = null; SESSION.user = null; SESSION.mode = null; location.reload();
